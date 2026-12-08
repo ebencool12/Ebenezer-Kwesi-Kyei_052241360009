@@ -3,34 +3,34 @@
    Design system
    ========================================================= */
 :root {
-  --bg: #07110e;
-  --bg-2: #0b1915;
-  --surface: rgba(255, 255, 255, 0.045);
-  --surface-2: rgba(255, 255, 255, 0.07);
-  --surface-solid: #0f1f1a;
-  --surface-solid-2: #13271f;
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --bg: #f4f7f9;
+  --bg-2: #ffffff;
+  --surface: rgba(255, 255, 255, 0.58);
+  --surface-2: rgba(255, 255, 255, 0.78);
+  --surface-solid: rgba(255, 255, 255, 0.88);
+  --surface-solid-2: rgba(248, 250, 252, 0.92);
+  --border: rgba(255, 255, 255, 0.75);
+  --border-strong: rgba(15, 23, 42, 0.16);
 
-  --text: #eaf3ef;
-  --text-2: #b9cbc3;
-  --muted: #84998f;
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #64748b;
 
-  --emerald: hsl(158, 72%, 48%);
-  --emerald-2: hsl(158, 80%, 38%);
-  --emerald-soft: hsla(158, 72%, 48%, 0.14);
-  --gold: hsl(40, 92%, 61%);
-  --gold-2: hsl(34, 90%, 52%);
-  --gold-soft: hsla(40, 92%, 61%, 0.14);
-  --red: hsl(356, 85%, 64%);
-  --red-soft: hsla(356, 85%, 64%, 0.14);
-  --amber: hsl(32, 95%, 60%);
+  --emerald: hsl(158, 76%, 34%);
+  --emerald-2: hsl(158, 82%, 26%);
+  --emerald-soft: hsla(158, 76%, 36%, 0.12);
+  --gold: hsl(34, 88%, 38%);
+  --gold-2: hsl(28, 88%, 32%);
+  --gold-soft: hsla(38, 92%, 45%, 0.14);
+  --red: hsl(356, 78%, 48%);
+  --red-soft: hsla(356, 78%, 48%, 0.10);
+  --amber: hsl(32, 90%, 42%);
 
   --radius-sm: 10px;
   --radius: 16px;
   --radius-lg: 22px;
-  --shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 8px 30px -8px hsla(158, 72%, 48%, 0.45);
+  --shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-glow: 0 8px 24px -8px hsla(158, 76%, 34%, 0.30);
 
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Outfit", "Inter", system-ui, sans-serif;
@@ -130,9 +130,9 @@ body {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(900px 500px at 8% -10%, hsla(158, 80%, 40%, 0.20), transparent 60%),
-    radial-gradient(700px 420px at 100% 0%, hsla(40, 95%, 55%, 0.10), transparent 60%),
-    radial-gradient(800px 600px at 50% 120%, hsla(158, 80%, 30%, 0.14), transparent 60%),
+    radial-gradient(900px 520px at 10% -5%, hsla(158, 80%, 72%, 0.24), transparent 60%),
+    radial-gradient(760px 460px at 95% 5%, hsla(200, 90%, 78%, 0.22), transparent 60%),
+    radial-gradient(800px 560px at 50% 105%, hsla(40, 92%, 78%, 0.18), transparent 60%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
 }
 
@@ -193,14 +193,14 @@ a {
   font: 600 0.96rem/1 var(--font);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.18s var(--ease), box-shadow 0.25s var(--ease), background 0.2s, border-color 0.2s, filter 0.2s;
+  transition: background 0.18s ease, border-color 0.18s ease, text-shadow 0.18s ease, filter 0.18s ease;
   white-space: nowrap;
   user-select: none;
 }
 
 .btn:hover {
-  transform: translateY(-1px);
   border-color: var(--border-strong);
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
 }
 
 .btn:active {
@@ -344,9 +344,9 @@ a {
   gap: 16px;
   min-height: var(--topbar-h);
   padding: 10px max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
-  background: rgba(7, 17, 14, 0.72);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
   border-bottom: 1px solid var(--border);
 }
 
@@ -404,7 +404,7 @@ a {
   text-decoration: none;
   font-weight: 600;
   font-size: 0.92rem;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.18s ease, color 0.18s ease, text-shadow 0.18s ease;
 }
 
 .nav-link svg {
@@ -415,6 +415,7 @@ a {
 .nav-link:hover {
   color: var(--text);
   background: var(--surface-2);
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
 }
 
 .nav-link.active {
@@ -534,12 +535,12 @@ main {
 }
 
 .card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025));
-  border: 1px solid var(--border);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.45));
+  border: 1px solid rgba(255, 255, 255, 0.82);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
 
 .view-title {
@@ -588,7 +589,7 @@ main {
   margin: 0;
   font: 800 clamp(1.45rem, 3.6vw, 2.3rem)/1.1 var(--font-display);
   letter-spacing: 0.01em;
-  background: linear-gradient(90deg, #f3fff9 0%, hsl(158, 70%, 72%) 55%, var(--gold) 100%);
+  background: linear-gradient(90deg, #0f172a 0%, hsl(158, 76%, 32%) 55%, var(--gold) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -615,11 +616,13 @@ main {
   font-weight: 600;
   color: var(--text-2);
   cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, text-shadow 0.18s ease;
 }
 
 .date-label:hover {
   border-color: var(--border-strong);
   color: var(--text);
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
 }
 
 .date-label svg {
@@ -699,11 +702,15 @@ main {
   -webkit-overflow-scrolling: touch;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow: var(--shadow);
   /* Scroll-shadow hint: right edge glow when content overflows */
   background-image:
-    linear-gradient(to right, rgba(0,0,0,0.22) 30%, transparent),
-    linear-gradient(to left,  rgba(7,220,118,0.10) 0%, transparent 80%);
+    linear-gradient(to right, rgba(255,255,255,0.85) 30%, transparent),
+    linear-gradient(to left,  rgba(16,185,129,0.10) 0%, transparent 80%);
   background-attachment: local, scroll;
 }
 
@@ -798,12 +805,17 @@ main {
   color: hsl(158, 60%, 75%);
 }
 
-.stock-table tbody tr {
-  transition: background 0.15s;
+.stock-table tbody tr td {
+  transition: background-color 0.18s ease, text-shadow 0.18s ease;
 }
 
 .stock-table tbody tr:hover td {
-  background-color: rgba(255, 255, 255, 0.025);
+  background-color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+.stock-table tbody tr:hover .cell-input {
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
 }
 
 /* Left sticky stack */
@@ -826,7 +838,7 @@ main {
   min-width: 190px;
   max-width: 190px;
   background-color: var(--surface-solid);
-  box-shadow: 8px 0 14px -6px rgba(0, 0, 0, 0.75);
+  box-shadow: 8px 0 14px -6px rgba(15, 23, 42, 0.12);
 }
 
 thead .sticky-no,
@@ -853,7 +865,7 @@ td.c-no {
   color: var(--text);
   font: 500 0.96rem var(--font);
   font-variant-numeric: tabular-nums;
-  transition: background 0.15s, box-shadow 0.15s;
+  transition: background 0.18s ease, box-shadow 0.18s ease, text-shadow 0.18s ease;
 }
 
 .cell-input.num {
@@ -865,8 +877,20 @@ td.c-no {
   width: 100%;
 }
 
+.cell-readonly {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 10px;
+  font: 600 0.96rem var(--font);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .cell-input:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(15, 23, 42, 0.03);
 }
 
 .cell-input:focus {
@@ -996,7 +1020,7 @@ td.c-del {
   max-width: 85px;
   background-color: var(--surface-solid);
   text-align: right;
-  box-shadow: -8px 0 14px -6px rgba(0, 0, 0, 0.75);
+  box-shadow: -8px 0 14px -6px rgba(15, 23, 42, 0.12);
   border-right: 1px dashed rgba(212, 160, 23, 0.25);
 }
 
@@ -1025,7 +1049,7 @@ thead th.sticky-amt-super {
   background-color: var(--surface-solid-2);
   text-align: center;
   border-bottom: 1px solid var(--border);
-  box-shadow: -8px 0 14px -6px rgba(0, 0, 0, 0.75);
+  box-shadow: -8px 0 14px -6px rgba(15, 23, 42, 0.12);
   padding: 6px 8px;
 }
 
@@ -1038,7 +1062,7 @@ thead tr.sub-head th.sticky-amt-ghc {
   height: 28px;
   background-color: var(--surface-solid-2);
   text-align: right;
-  box-shadow: -8px 0 14px -6px rgba(0, 0, 0, 0.75);
+  box-shadow: -8px 0 14px -6px rgba(15, 23, 42, 0.12);
   padding: 4px 8px;
   border-right: 1px dashed rgba(212, 160, 23, 0.25);
 }
@@ -1120,7 +1144,7 @@ td.amt-ghp {
 .stock-table tbody tr:hover .sticky-amt-ghc,
 .stock-table tbody tr:hover .sticky-amt-ghp,
 .stock-table tbody tr:hover .sticky-del {
-  background-color: #152921 !important;
+  background-color: #f8fafc !important;
 }
 
 .empty-row td {
@@ -1152,11 +1176,11 @@ td.amt-ghp {
   flex-wrap: wrap;
   padding: 10px 20px;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, rgba(19, 39, 31, 0.98), rgba(12, 26, 21, 0.98));
-  border: 1px solid hsla(40, 92%, 61%, 0.35);
-  box-shadow: 0 8px 30px -8px rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
 }
 
 .tb-stats {
@@ -1306,10 +1330,12 @@ td.amt-ghp {
   padding: 0 14px;
   border-radius: 12px;
   border: 1px solid var(--border-strong);
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: var(--text);
   font: 500 1rem var(--font);
-  color-scheme: dark;
+  color-scheme: light;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -1368,6 +1394,7 @@ td.amt-ghp {
 
 .day-link:hover .day-date {
   color: var(--emerald);
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
 }
 
 .day-num {
@@ -1552,7 +1579,7 @@ td.amt-ghp {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--surface-2);
 }
 
 .howto summary {
@@ -1612,9 +1639,11 @@ td.amt-ghp {
   overflow: auto;
   padding: 24px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, #13271f, #0d1c17);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.22), inset 0 1px 0 #ffffff;
   animation: popIn 0.28s var(--ease);
 }
 
@@ -1666,7 +1695,7 @@ td.amt-ghp {
 .edit-section {
   display: grid;
   gap: 10px;
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
@@ -2004,7 +2033,7 @@ td.amt-ghp {
   }
 
   .table-wrap::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(15, 23, 42, 0.05);
     border-radius: 999px;
   }
 
@@ -2025,7 +2054,7 @@ td.amt-ghp {
   }
 
   .day .table-wrap::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(15, 23, 42, 0.05);
     border-radius: 999px;
   }
 

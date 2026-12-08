@@ -23,7 +23,7 @@ const unsaved = new Set(); // row ids with invalid (not yet saved) input
 const editedEarlier = new Set(); // dates edited while later days exist
 let pendingRerender = false;
 
-const FIELDS = ['opening', 'receipt', 'balance', 'sold', 'price'];
+const FIELDS = ['receipt', 'balance'];
 const FIELD_LABEL = { opening: 'Opening Stock', receipt: 'Receipt', balance: 'Stock Balance', sold: 'Stock Sold', price: 'Price' };
 
 const ICON = {
@@ -128,13 +128,13 @@ function rowHTML(r, i) {
   const n = esc(r.name);
   return `<tr data-id="${r.id}"${neg ? ' class="row-error"' : ''}>
     <td class="c-no sticky-no">${i + 1}</td>
-    <td class="c-item sticky-item"><input class="cell-input name" id="name-${r.id}" data-field="name" value="${n}" list="item-list" autocomplete="off" aria-label="Item name"></td>
-    <td><input class="cell-input num" id="opening-${r.id}" data-field="opening" inputmode="decimal" value="${numStr(r.opening)}" aria-label="Opening stock for ${n}"></td>
+    <td class="c-item sticky-item"><span class="cell-readonly">${n}</span></td>
+    <td class="calc c-opening">${fmtQty(r.opening || 0)}</td>
     <td><input class="cell-input num" id="receipt-${r.id}" data-field="receipt" inputmode="decimal" value="${numStr(r.receipt ?? r.added)}" aria-label="Receipt for ${n}"></td>
     <td class="calc c-total-stock">${fmtQty(tot)}</td>
     <td><input class="cell-input num" id="balance-${r.id}" data-field="balance" inputmode="decimal" value="${numStr(bal)}" aria-label="Stock balance for ${n}"></td>
-    <td><input class="cell-input num${neg ? ' invalid' : ''}" id="sold-${r.id}" data-field="sold" inputmode="decimal" value="${numStr(sld)}" aria-label="Stock sold for ${n}"></td>
-    <td><input class="cell-input num" id="price-${r.id}" data-field="price" inputmode="decimal" value="${r.price ? r.price.toFixed(2) : '0.00'}" aria-label="Price for ${n}"></td>
+    <td class="calc c-sold${neg ? ' invalid' : ''}">${fmtQty(sld)}</td>
+    <td class="calc c-price">${r.price ? r.price.toFixed(2) : '0.00'}</td>
     <td class="calc money amt-ghc c-amt-ghc sticky-amt-ghc">${ghc}</td>
     <td class="calc money amt-ghp c-amt-ghp sticky-amt-ghp">${ghp}</td>
     <td class="c-del sticky-del">
@@ -207,15 +207,11 @@ function onNumberInput(tr, activeField) {
     if (p.ok) vals[f] = p.value; else err ??= `${row.name}: ${FIELD_LABEL[f]} ${p.error}.`;
   }
   if (!err) {
-    const total = round3(vals.opening + (vals.receipt ?? 0));
-    // If the attendant is typing into 'sold', recalculate balance
-    if (activeField === 'sold') {
-      vals.balance = round3(total - vals.sold);
-      const balEl = tr.querySelector('[data-field="balance"]');
-      if (balEl && document.activeElement !== balEl) balEl.value = numStr(vals.balance);
-    } else if (activeField === 'receipt') {
+    const opening = row.opening || 0;
+    const total = round3(opening + (vals.receipt ?? 0));
+    if (activeField === 'receipt') {
       // When receipt is entered, it adds to stock available and reflects directly in Total and Stock Balance
-      const currentSold = Math.max(0, vals.sold || 0);
+      const currentSold = Math.max(0, row.sold ?? soldOf(row));
       vals.balance = round3(total - currentSold);
       vals.sold = currentSold;
       const balEl = tr.querySelector('[data-field="balance"]');
@@ -225,18 +221,17 @@ function onNumberInput(tr, activeField) {
         balEl.classList.remove('flash'); void balEl.offsetWidth; balEl.classList.add('flash');
       }
     } else {
-      // Otherwise (user typed opening or balance), recalculate sold
+      // Otherwise (user typed balance), recalculate sold
       vals.sold = round3(total - vals.balance);
-      const sldEl = tr.querySelector('[data-field="sold"]');
-      if (sldEl && document.activeElement !== sldEl) sldEl.value = numStr(vals.sold);
     }
 
+    const soldEl = tr.querySelector('.c-sold');
     if (vals.sold < -1e-9) {
       err = `${row.name}: Stock Balance (${fmtQty(vals.balance)}) cannot exceed Total stock available (${fmtQty(total)}).`;
       tr.querySelector('[data-field="balance"]')?.classList.add('invalid');
-    } else if (vals.sold > total + 1e-9) {
-      err = `${row.name}: Stock Sold (${fmtQty(vals.sold)}) cannot exceed Total stock available (${fmtQty(total)}).`;
-      tr.querySelector('[data-field="sold"]')?.classList.add('invalid');
+      soldEl?.classList.add('invalid');
+    } else {
+      soldEl?.classList.remove('invalid');
     }
   }
   tr.classList.toggle('row-error', !!err);
@@ -249,17 +244,13 @@ function onNumberInput(tr, activeField) {
     return;
   }
   unsaved.delete(row.id);
-  const priceChanged = row.price !== vals.price;
   Object.assign(row, vals);
   saveSheet(sheet);
-  if (priceChanged) {
-    const it = state.items.get(row.itemId);
-    if (it) { it.lastPrice = row.price; saveItem(it); }
-  }
   const tot = totalStockOf(row);
   const amt = amountOf(row);
   const { ghc, ghp } = splitGhcGhp(amt);
   updateCalc(tr.querySelector('.c-total-stock'), fmtQty(tot));
+  updateCalc(tr.querySelector('.c-sold'), fmtQty(row.sold));
   updateCalc(tr.querySelector('.c-amt-ghc'), ghc);
   updateCalc(tr.querySelector('.c-amt-ghp'), ghp);
   renderTotals(sheet);
