@@ -9,7 +9,12 @@ import * as db from './db.js';
 import { uid, dailyTotalOf, closingOf, balanceOf, todayStr } from './util.js';
 
 const DEFAULT_META = { storeName: 'FD ABRANTE3 SPOT 2', currency: 'GH₵', pinHash: null, pinSalt: null, updatedAt: 0 };
-const defaultLocal = () => ({ cloud: { url: '', key: '', enabled: false }, lastPull: null, queue: [], lastBackup: null });
+const DEFAULT_CLOUD = {
+  url: 'https://abhkaxrvsiyyhasclvan.supabase.co',
+  key: 'sb_publishable_7bLpqf64e0VwTw2ciqSgJQ_kjth3A7N',
+  enabled: true,
+};
+const defaultLocal = () => ({ cloud: { ...DEFAULT_CLOUD }, lastPull: null, queue: [], lastBackup: null });
 
 export const state = {
   meta: { ...DEFAULT_META },
@@ -28,7 +33,11 @@ export const setDeleteRemoteHook = (fn) => (deleteRemoteHook = fn);
 function ingest(id, data) {
   if (!data) return;
   if (id === 'meta') state.meta = { ...DEFAULT_META, ...data };
-  else if (id === 'local') state.local = { ...defaultLocal(), ...data, cloud: { ...defaultLocal().cloud, ...(data.cloud || {}) } };
+  else if (id === 'local') {
+    const hasSavedCloud = !!(data.cloud?.url && data.cloud?.key);
+    const cloud = hasSavedCloud ? { ...DEFAULT_CLOUD, ...data.cloud } : { ...DEFAULT_CLOUD };
+    state.local = { ...defaultLocal(), ...data, cloud };
+  }
   else if (id.startsWith('item:')) state.items.set(data.id, data);
   else if (id.startsWith('sheet:')) state.sheets.set(data.date, data);
 }

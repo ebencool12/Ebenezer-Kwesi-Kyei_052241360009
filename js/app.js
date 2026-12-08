@@ -5,15 +5,15 @@ import {
   sortedDates, previousSheetDate, nextSheetDate, findItemByName, ensureItem, sortedItems,
   carryRows, onRemoteChange, queueAll, restoreAll, renameItemEverywhere, updatePriceEverywhere,
   deleteSheet,
-} from './state.js?v=6.6';
-import { startSync, syncNow, onStatus, testConnection, cloudOn } from './sync.js?v=6.6';
+} from './state.js';
+import { startSync, syncNow, onStatus, testConnection, cloudOn } from './sync.js';
 import {
   todayStr, addDays, isDateStr, formatLong, formatShort, uid, parseAmount, round2, round3,
   totalStockOf, soldOf, balanceOf, closingOf, amountOf, splitGhcGhp,
   dailyTotalOf, totalQtyOf, fmtMoney, fmtQty, esc, hashPin, CURRENCY,
-} from './util.js?v=6.6';
-import { openModal, confirmDialog, toast } from './ui.js?v=6.6';
-import { exportCSV, printSheets, downloadBackup } from './export.js?v=6.6';
+} from './util.js';
+import { openModal, confirmDialog, toast } from './ui.js';
+import { exportCSV, printSheets, downloadBackup } from './export.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -1031,6 +1031,7 @@ function renderSettings() {
   $('#cloud-url').value = state.local.cloud.url;
   $('#cloud-key').value = state.local.cloud.key;
   $('#cloud-sync-now').disabled = !cloudOn();
+  $('#cloud-copy-link').disabled = !cloudOn();
   $('#cloud-disconnect').disabled = !cloudOn();
   renderCloudStatus();
 }
@@ -1149,6 +1150,18 @@ function bindSettings() {
     }
   });
   $('#cloud-sync-now').addEventListener('click', () => syncNow());
+  $('#cloud-copy-link').addEventListener('click', async () => {
+    const { url, key } = state.local.cloud;
+    if (!url || !key) return toast('Connect cloud sync first.', 'warn');
+    const payload = btoa(JSON.stringify({ url, key }));
+    const link = `${location.origin}${location.pathname}#setup=${encodeURIComponent(payload)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      toast('Setup link copied. Open it on your phone or another device to auto-connect.', 'success', { duration: 5000 });
+    } catch {
+      toast('Could not copy link automatically.', 'warn');
+    }
+  });
   $('#cloud-disconnect').addEventListener('click', async () => {
     const ok = await confirmDialog({
       title: 'Turn off cloud sync?',
@@ -1297,6 +1310,25 @@ function initAutoHideScrollbars() {
   );
 }
 
+async function applySetupFromHash() {
+  if (!location.hash.startsWith('#setup=')) return;
+  try {
+    const raw = decodeURIComponent(location.hash.slice(7));
+    const cfg = JSON.parse(atob(raw));
+    if (cfg && /^https:\/\/.+/.test(cfg.url || '') && cfg.key) {
+      state.local.cloud = { url: cfg.url.trim().replace(/\/+$/, ''), key: cfg.key.trim(), enabled: true };
+      state.local.lastPull = null;
+      queueAll();
+      saveLocal();
+      toast('Cloud sync configured from setup link.', 'success');
+    }
+  } catch {
+    toast('Invalid setup link.', 'warn');
+  } finally {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+
 async function init() {
   initAutoHideScrollbars();
   try {
@@ -1305,6 +1337,7 @@ async function init() {
     console.error(e);
     toast('Could not open storage on this device. Data may not be saved.', 'error', { duration: 10000 });
   }
+  await applySetupFromHash();
   applyStoreName();
   refreshDatalist();
   updateLockButton();

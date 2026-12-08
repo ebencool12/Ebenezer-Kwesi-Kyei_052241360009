@@ -119,8 +119,9 @@ export function startSync() {
   setDeleteRemoteHook(deleteRemote);
   window.addEventListener('online', syncNow);
   window.addEventListener('offline', () => cloudOn() && setStatus('offline'));
+  window.addEventListener('focus', () => cloudOn() && syncNow());
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && syncNow());
-  setInterval(() => cloudOn() && syncNow(), 60_000);
+  setInterval(() => cloudOn() && syncNow(), 15_000);
   syncNow();
 }
 
