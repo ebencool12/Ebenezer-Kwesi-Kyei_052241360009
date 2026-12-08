@@ -229,7 +229,8 @@ export function applyRemote(docs) {
   for (const { id, data } of docs) {
     if (!data || id === 'local') continue;
     const cur = docFor(id);
-    if (cur && (cur.updatedAt || 0) >= (data.updatedAt || 0)) continue;
+    if (cur && state.local.queue.includes(id) && (cur.updatedAt || 0) >= (data.updatedAt || 0)) continue;
+    if (cur && JSON.stringify(cur) === JSON.stringify(data)) continue;
     ingest(id, data);
     pending.set(id, data);
     changed.push(id);
