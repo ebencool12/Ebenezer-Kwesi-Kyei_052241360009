@@ -6,7 +6,7 @@
 //   local           -> this device's settings / sync queue (never synced)
 
 import * as db from './db.js';
-import { uid, dailyTotalOf, closingOf, balanceOf, todayStr } from './util.js';
+import { uid, dailyTotalOf, closingOf, balanceOf, todayStr, isTotsRow } from './util.js';
 
 const DEFAULT_META = { storeName: 'FD ABRANTE3 SPOT 2', currency: 'GH₵', pinHash: null, pinSalt: null, updatedAt: 0 };
 const DEFAULT_CLOUD = {
@@ -142,14 +142,17 @@ export function findItemByName(name) {
 }
 
 /** Find an item in the store's item list by name, or add it (FR-27). */
-export function ensureItem(name, price) {
+export function ensureItem(name, price, tots = null) {
   let it = findItemByName(name);
+  const autoTots = /\(20t\)/i.test(name || '');
   if (!it) {
-    it = { id: uid(), name: name.trim(), lastPrice: price || 0, createdAt: Date.now() };
+    it = { id: uid(), name: name.trim(), lastPrice: price || 0, tots: tots ?? autoTots, createdAt: Date.now() };
     saveItem(it);
-  } else if (price != null && price !== it.lastPrice) {
-    it.lastPrice = price;
-    saveItem(it);
+  } else {
+    let changed = false;
+    if (price != null && price !== it.lastPrice) { it.lastPrice = price; changed = true; }
+    if (tots != null && !!tots !== !!it.tots) { it.tots = !!tots; changed = true; }
+    if (changed) saveItem(it);
   }
   return it;
 }
@@ -214,6 +217,7 @@ export function carryRows(src) {
       id: uid(),
       itemId: r.itemId,
       name: r.name,
+      tots: isTotsRow(r),
       opening: bal,
       receipt: 0,
       balance: bal,

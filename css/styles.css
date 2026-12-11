@@ -880,6 +880,25 @@ td.c-no {
   width: 100%;
 }
 
+.tots-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 700 0.68rem/1.4 var(--font);
+  color: var(--gold);
+  background: var(--gold-soft);
+  border: 1px solid hsla(34, 88%, 38%, 0.25);
+  flex: none;
+}
+
+.per-unit {
+  margin-left: 2px;
+  font-size: 0.72em;
+  color: var(--muted);
+}
+
 .cell-readonly {
   display: flex;
   align-items: center;

@@ -11,6 +11,7 @@ import {
   todayStr, addDays, isDateStr, formatLong, formatShort, uid, parseAmount, round2, round3,
   totalStockOf, soldOf, balanceOf, closingOf, amountOf, splitGhcGhp,
   dailyTotalOf, totalQtyOf, fmtMoney, fmtQty, esc, hashPin, CURRENCY,
+  parseQty, fmtRowQty, isTotsRow, TOTS_PER_BOTTLE,
 } from './util.js';
 import { openModal, confirmDialog, toast } from './ui.js';
 import { exportCSV, printSheets, downloadBackup } from './export.js';
@@ -126,15 +127,19 @@ function rowHTML(r, i) {
   const { ghc, ghp } = splitGhcGhp(amt);
   const neg = sld < 0;
   const n = esc(r.name);
-  return `<tr data-id="${r.id}"${neg ? ' class="row-error"' : ''}>
+  const t = isTotsRow(r);
+  const q = (v) => (t ? fmtRowQty(v, true) : numStr(v));
+  const im = t ? 'text' : 'decimal';
+  const ph = t ? ' placeholder="e.g. 1b 5t"' : '';
+  return `<tr data-id="${r.id}"${neg ? ' class="row-error"' : ''}${t ? ' data-tots="1"' : ''}>
     <td class="c-no sticky-no">${i + 1}</td>
-    <td class="c-item sticky-item"><span class="cell-readonly">${n}</span></td>
-    <td class="calc c-opening">${fmtQty(r.opening || 0)}</td>
-    <td><input class="cell-input num" id="receipt-${r.id}" data-field="receipt" inputmode="decimal" value="${numStr(r.receipt ?? r.added)}" aria-label="Receipt for ${n}"></td>
-    <td class="calc c-total-stock">${fmtQty(tot)}</td>
-    <td><input class="cell-input num" id="balance-${r.id}" data-field="balance" inputmode="decimal" value="${numStr(bal)}" aria-label="Stock balance for ${n}"></td>
-    <td class="calc c-sold${neg ? ' invalid' : ''}">${fmtQty(sld)}</td>
-    <td class="calc c-price">${r.price ? r.price.toFixed(2) : '0.00'}</td>
+    <td class="c-item sticky-item"><span class="cell-readonly">${n}${t ? ' <span class="tots-badge" title="Sold in tots: 20t = 1b">20t</span>' : ''}</span></td>
+    <td class="calc c-opening">${fmtRowQty(r.opening || 0, t)}</td>
+    <td><input class="cell-input num" id="receipt-${r.id}" data-field="receipt" inputmode="${im}"${ph} value="${q(r.receipt ?? r.added)}" aria-label="Receipt for ${n}"></td>
+    <td class="calc c-total-stock">${fmtRowQty(tot, t)}</td>
+    <td><input class="cell-input num" id="balance-${r.id}" data-field="balance" inputmode="${im}"${ph} value="${q(bal)}" aria-label="Stock balance for ${n}"></td>
+    <td class="calc c-sold${neg ? ' invalid' : ''}">${fmtRowQty(sld, t)}</td>
+    <td class="calc c-price">${r.price ? r.price.toFixed(2) : '0.00'}${t ? '<small class="per-unit">/t</small>' : ''}</td>
     <td class="calc money amt-ghc c-amt-ghc sticky-amt-ghc">${ghc}</td>
     <td class="calc money amt-ghp c-amt-ghp sticky-amt-ghp">${ghp}</td>
     <td class="c-del sticky-del">
@@ -199,10 +204,11 @@ function onNumberInput(tr, activeField) {
   if (!row) return;
   const vals = {};
   let err = null;
+  const t = isTotsRow(row);
   for (const f of FIELDS) {
     const el = tr.querySelector(`[data-field="${f}"]`);
     if (!el) continue;
-    const p = parseAmount(el.value);
+    const p = parseQty(el.value, t);
     el.classList.toggle('invalid', !p.ok);
     if (p.ok) vals[f] = p.value; else err ??= `${row.name}: ${FIELD_LABEL[f]} ${p.error}.`;
   }
@@ -216,7 +222,7 @@ function onNumberInput(tr, activeField) {
       vals.sold = currentSold;
       const balEl = tr.querySelector('[data-field="balance"]');
       if (balEl && document.activeElement !== balEl) {
-        balEl.value = numStr(vals.balance);
+        balEl.value = t ? fmtRowQty(vals.balance, true) : numStr(vals.balance);
         balEl.classList.remove('invalid');
         balEl.classList.remove('flash'); void balEl.offsetWidth; balEl.classList.add('flash');
       }
@@ -227,7 +233,7 @@ function onNumberInput(tr, activeField) {
 
     const soldEl = tr.querySelector('.c-sold');
     if (vals.sold < -1e-9) {
-      err = `${row.name}: Stock Balance (${fmtQty(vals.balance)}) cannot exceed Total stock available (${fmtQty(total)}).`;
+      err = `${row.name}: Stock Balance (${fmtRowQty(vals.balance, t)}) cannot exceed Total stock available (${fmtRowQty(total, t)}).`;
       tr.querySelector('[data-field="balance"]')?.classList.add('invalid');
       soldEl?.classList.add('invalid');
     } else {
@@ -249,8 +255,8 @@ function onNumberInput(tr, activeField) {
   const tot = totalStockOf(row);
   const amt = amountOf(row);
   const { ghc, ghp } = splitGhcGhp(amt);
-  updateCalc(tr.querySelector('.c-total-stock'), fmtQty(tot));
-  updateCalc(tr.querySelector('.c-sold'), fmtQty(row.sold));
+  updateCalc(tr.querySelector('.c-total-stock'), fmtRowQty(tot, t));
+  updateCalc(tr.querySelector('.c-sold'), fmtRowQty(row.sold, t));
   updateCalc(tr.querySelector('.c-amt-ghc'), ghc);
   updateCalc(tr.querySelector('.c-amt-ghp'), ghp);
   renderTotals(sheet);
@@ -316,6 +322,9 @@ function openEditItem(tr) {
   const curSld = soldOf(row);
   const curAmt = amountOf(row);
   const { ghc: initGhc, ghp: initGhp } = splitGhcGhp(curAmt);
+  let tots = isTotsRow(row);
+  const q = (v) => (tots ? fmtRowQty(v, true) : numStr(v));
+  const im = () => (tots ? 'text' : 'decimal');
 
   form.innerHTML = `
     <div class="edit-section">
@@ -337,6 +346,10 @@ function openEditItem(tr) {
           <input type="checkbox" id="edit-sync-price">
           <span>Apply price across all recorded days (otherwise current & future days)</span>
         </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="edit-tots"${tots ? ' checked' : ''}>
+          <span>Sold in tots (20t = 1b). Price is per tot. Type quantities like <b>1b</b>, <b>5t</b> or <b>1b 5t</b>.</span>
+        </label>
       </div>
     </div>
 
@@ -344,18 +357,18 @@ function openEditItem(tr) {
       <h3 class="edit-section-title">Stock Quantities (${esc(formatShort(current))})</h3>
       <div class="two">
         <label class="field">Opening Stock
-          <input id="edit-opening" inputmode="decimal" value="${numStr(row.opening)}">
+          <input id="edit-opening" inputmode="${im()}" value="${q(row.opening)}">
         </label>
         <label class="field">Receipt (Stock Added)
-          <input id="edit-receipt" inputmode="decimal" value="${numStr(row.receipt ?? row.added)}">
+          <input id="edit-receipt" inputmode="${im()}" value="${q(row.receipt ?? row.added)}">
         </label>
       </div>
       <div class="two">
         <label class="field">Stock Balance (Count at close)
-          <input id="edit-balance" inputmode="decimal" value="${numStr(curBal)}">
+          <input id="edit-balance" inputmode="${im()}" value="${q(curBal)}">
         </label>
         <label class="field">Stock Sold (Auto or manual)
-          <input id="edit-sold" inputmode="decimal" value="${numStr(curSld)}">
+          <input id="edit-sold" inputmode="${im()}" value="${q(curSld)}">
         </label>
       </div>
     </div>
@@ -363,11 +376,11 @@ function openEditItem(tr) {
     <div class="edit-preview-card" id="edit-preview">
       <div class="preview-stat">
         <span class="preview-label">Total Stock</span>
-        <span class="preview-val" id="prev-total">${fmtQty(curTot)}</span>
+        <span class="preview-val" id="prev-total">${fmtRowQty(curTot, tots)}</span>
       </div>
       <div class="preview-stat">
         <span class="preview-label">Stock Sold</span>
-        <span class="preview-val" id="prev-sold">${fmtQty(curSld)}</span>
+        <span class="preview-val" id="prev-sold">${fmtRowQty(curSld, tots)}</span>
       </div>
       <div class="preview-stat">
         <span class="preview-label">Amount</span>
@@ -393,10 +406,10 @@ function openEditItem(tr) {
 
   function recalc(changedField) {
     errEl.textContent = '';
-    const oP = parseAmount(openEl.value);
-    const rP = parseAmount(rcptEl.value);
-    const bP = parseAmount(balEl.value);
-    const sP = parseAmount(sldEl.value);
+    const oP = parseQty(openEl.value, tots);
+    const rP = parseQty(rcptEl.value, tots);
+    const bP = parseQty(balEl.value, tots);
+    const sP = parseQty(sldEl.value, tots);
     const pP = parseAmount(priceEl.value);
 
     openEl.classList.toggle('invalid', !oP.ok);
@@ -409,7 +422,7 @@ function openEditItem(tr) {
     if (!rP.ok) { errEl.textContent = `Receipt: ${rP.error}`; return; }
 
     const total = round3(oP.value + rP.value);
-    prevTotEl.textContent = fmtQty(total);
+    prevTotEl.textContent = fmtRowQty(total, tots);
 
     let bal = bP.ok ? bP.value : 0;
     let sld = sP.ok ? sP.value : 0;
@@ -417,18 +430,18 @@ function openEditItem(tr) {
     if (changedField === 'sold') {
       if (!sP.ok) { errEl.textContent = `Stock sold: ${sP.error}`; return; }
       bal = round3(total - sP.value);
-      balEl.value = numStr(bal);
+      balEl.value = q(bal);
       sld = sP.value;
     } else if (changedField === 'receipt') {
       const currentSold = Math.max(0, sP.ok ? sP.value : 0);
       bal = round3(total - currentSold);
-      balEl.value = numStr(bal);
+      balEl.value = q(bal);
       sld = currentSold;
       balEl.classList.remove('invalid');
     } else {
       if (!bP.ok) { errEl.textContent = `Stock balance: ${bP.error}`; return; }
       sld = round3(total - bP.value);
-      sldEl.value = numStr(sld);
+      sldEl.value = q(sld);
       bal = bP.value;
     }
 
@@ -444,7 +457,7 @@ function openEditItem(tr) {
       prevSldEl.classList.remove('preview-err');
     }
 
-    prevSldEl.textContent = fmtQty(sld);
+    prevSldEl.textContent = fmtRowQty(sld, tots);
 
     if (pP.ok) {
       const price = pP.value;
@@ -463,13 +476,29 @@ function openEditItem(tr) {
   balEl.addEventListener('input', () => recalc('balance'));
   sldEl.addEventListener('input', () => recalc('sold'));
 
+  // Switching tots on/off converts the typed quantities (1 bottle = 20 tots).
+  const totsEl = $('#edit-tots', form);
+  totsEl.addEventListener('change', () => {
+    const was = tots;
+    const now = totsEl.checked;
+    const vals = [openEl, rcptEl, balEl, sldEl].map((el) => parseQty(el.value, was));
+    tots = now;
+    [openEl, rcptEl, balEl, sldEl].forEach((el, i) => {
+      el.inputMode = im();
+      if (!vals[i].ok || was === now) return;
+      const v = now ? vals[i].value * TOTS_PER_BOTTLE : round3(vals[i].value / TOTS_PER_BOTTLE);
+      el.value = q(v);
+    });
+    recalc('balance');
+  });
+
   const submit = (close) => {
     const newName = nameEl.value.trim().replace(/\s+/g, ' ');
     const p = parseAmount(priceEl.value);
-    const o = parseAmount(openEl.value);
-    const rc = parseAmount(rcptEl.value);
-    const b = parseAmount(balEl.value);
-    const s = parseAmount(sldEl.value);
+    const o = parseQty(openEl.value, tots);
+    const rc = parseQty(rcptEl.value, tots);
+    const b = parseQty(balEl.value, tots);
+    const s = parseQty(sldEl.value, tots);
 
     if (!newName) { errEl.textContent = 'Item name is required.'; return nameEl.focus(); }
     const dup = sheet.rows.find((r) => r.id !== row.id && r.name.toLowerCase() === newName.toLowerCase());
@@ -501,6 +530,7 @@ function openEditItem(tr) {
     row.receipt = rc.value;
     row.balance = b.value;
     row.sold = s.value;
+    row.tots = tots;
 
     if (nameChanged && syncNameEl.checked) {
       const it = renameItemEverywhere(oldName, newName, row.itemId);
@@ -518,6 +548,9 @@ function openEditItem(tr) {
         if (it) { it.lastPrice = p.value; saveItem(it); }
       }
     }
+
+    const itm = state.items.get(row.itemId);
+    if (itm && !!itm.tots !== tots) { itm.tots = tots; saveItem(itm); }
 
     saveSheet(sheet);
     refreshDatalist();
@@ -613,19 +646,32 @@ function openAddItem() {
     <label class="field">Item name
       <input id="add-name" list="item-list" autocomplete="off" placeholder="e.g. Sugar" maxlength="80">
     </label>
+    <label class="checkbox-label">
+      <input type="checkbox" id="add-tots">
+      <span>Sold in tots (20t = 1b). Price is per tot.</span>
+    </label>
     <div class="two">
       <label class="field">Opening stock<input id="add-opening" inputmode="decimal" placeholder="0"></label>
       <label class="field">Receipt (stock added today)<input id="add-receipt" inputmode="decimal" placeholder="0"></label>
     </div>
-    <label class="field">Price (${CURRENCY})<input id="add-price" inputmode="decimal" placeholder="0.00"></label>
+    <label class="field"><span id="add-price-label">Price (${CURRENCY})</span><input id="add-price" inputmode="decimal" placeholder="0.00"></label>
     <p class="hint muted" id="add-hint">Pick from the list or type a new item.</p>
     <p class="form-error" id="add-error"></p>`;
   const nameEl = $('#add-name', form), openEl = $('#add-opening', form), rcptEl = $('#add-receipt', form), priceEl = $('#add-price', form);
   const hint = $('#add-hint', form), errEl = $('#add-error', form);
+  const totsEl = $('#add-tots', form), priceLabel = $('#add-price-label', form);
   let priceTouched = false;
+  let totsTouched = false;
+  const applyTotsUi = () => {
+    const t = totsEl.checked;
+    for (const el of [openEl, rcptEl]) { el.inputMode = t ? 'text' : 'decimal'; el.placeholder = t ? 'e.g. 2b or 1b 5t' : '0'; }
+    priceLabel.textContent = t ? `Price per tot (${CURRENCY})` : `Price (${CURRENCY})`;
+  };
+  totsEl.addEventListener('change', () => { totsTouched = true; applyTotsUi(); errEl.textContent = ''; });
   nameEl.addEventListener('input', () => {
     const v = nameEl.value.trim();
     const it = v && findItemByName(v);
+    if (!totsTouched) { totsEl.checked = it ? isTotsRow(it) : /\(20t\)/i.test(v); applyTotsUi(); }
     hint.textContent = it ? `Known item. Last price ${CURRENCY} ${fmtMoney(it.lastPrice)}.` : v ? 'New item: it will be added to the store\'s item list.' : 'Pick from the list or type a new item.';
     if (it && !priceTouched) priceEl.value = it.lastPrice ? it.lastPrice.toFixed(2) : '';
     errEl.textContent = '';
@@ -636,15 +682,16 @@ function openAddItem() {
 
   const submit = (close, keepOpen) => {
     const name = nameEl.value.trim().replace(/\s+/g, ' ');
-    const o = parseAmount(openEl.value), rc = parseAmount(rcptEl.value), p = parseAmount(priceEl.value);
+    const t = totsEl.checked;
+    const o = parseQty(openEl.value, t), rc = parseQty(rcptEl.value, t), p = parseAmount(priceEl.value);
     if (!name) { errEl.textContent = 'Item name is required.'; return nameEl.focus(); }
     if (sheet.rows.some((r) => r.name.toLowerCase() === name.toLowerCase())) { errEl.textContent = `"${name}" is already on this sheet.`; return nameEl.focus(); }
     if (!o.ok) { errEl.textContent = `Opening stock: ${o.error}.`; return openEl.focus(); }
     if (!rc.ok) { errEl.textContent = `Receipt: ${rc.error}.`; return rcptEl.focus(); }
     if (!p.ok) { errEl.textContent = `Price: ${p.error}.`; return priceEl.focus(); }
     const total = round3(o.value + rc.value);
-    const it = ensureItem(name, p.value);
-    sheet.rows.push({ id: uid(), itemId: it.id, name: it.name, opening: o.value, receipt: rc.value, balance: total, sold: 0, price: p.value });
+    const it = ensureItem(name, p.value, t);
+    sheet.rows.push({ id: uid(), itemId: it.id, name: it.name, tots: t, opening: o.value, receipt: rc.value, balance: total, sold: 0, price: p.value });
     saveSheet(sheet);
     refreshDatalist();
     renderSheet();
@@ -653,7 +700,7 @@ function openAddItem() {
     wrap.scrollTop = wrap.scrollHeight;
     if (keepOpen) {
       toast(`${it.name} added`, 'success', { duration: 1800 });
-      form.reset(); priceTouched = false; hint.textContent = 'Pick from the list or type a new item.';
+      form.reset(); priceTouched = false; totsTouched = false; applyTotsUi(); hint.textContent = 'Pick from the list or type a new item.';
       nameEl.focus();
     } else close();
   };
@@ -803,8 +850,10 @@ function bindSheet() {
   tbody.addEventListener('focusout', (e) => {
     if (pendingRerender && !tbody.contains(e.relatedTarget)) renderSheet();
     if (e.target.matches('input.num') && !e.target.classList.contains('invalid')) {
-      const p = parseAmount(e.target.value);
-      if (p.ok) e.target.value = e.target.dataset.field === 'price' ? p.value.toFixed(2) : String(p.value);
+      const t = e.target.closest('tr')?.dataset.tots === '1';
+      const isPrice = e.target.dataset.field === 'price';
+      const p = isPrice ? parseAmount(e.target.value) : parseQty(e.target.value, t);
+      if (p.ok) e.target.value = isPrice ? p.value.toFixed(2) : (t ? fmtRowQty(p.value, true) : String(p.value));
     }
   });
   tbody.addEventListener('keydown', (e) => {
@@ -848,14 +897,15 @@ function readonlyTable(sheet) {
       const sld = soldOf(r);
       const amt = amountOf(r);
       const { ghc, ghp } = splitGhcGhp(amt);
+      const t = isTotsRow(r);
       return `<tr${sld < 0 ? ' class="row-error"' : ''}>
           <td class="c-no sticky-no">${i + 1}</td>
-          <td class="sticky-item"><b>${esc(r.name)}</b></td>
-          <td class="num">${fmtQty(r.opening)}</td>
-          <td class="num">${fmtQty(r.receipt ?? r.added)}</td>
-          <td class="calc">${fmtQty(tot)}</td>
-          <td class="num">${fmtQty(bal)}</td>
-          <td class="calc">${fmtQty(sld)}</td>
+          <td class="sticky-item"><b>${esc(r.name)}</b>${t ? ' <span class="tots-badge">20t</span>' : ''}</td>
+          <td class="num">${fmtRowQty(r.opening, t)}</td>
+          <td class="num">${fmtRowQty(r.receipt ?? r.added, t)}</td>
+          <td class="calc">${fmtRowQty(tot, t)}</td>
+          <td class="num">${fmtRowQty(bal, t)}</td>
+          <td class="calc">${fmtRowQty(sld, t)}</td>
           <td class="num">${fmtMoney(r.price)}</td>
           <td class="calc money amt-ghc sticky-amt-ghc">${ghc}</td>
           <td class="calc money amt-ghp sticky-amt-ghp">${ghp}</td>

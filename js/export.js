@@ -1,7 +1,7 @@
 // Export to Excel (CSV), print / save as PDF, and JSON backups.
 
 import { state, getSheet, exportAll, saveLocal } from './state.js';
-import { totalStockOf, soldOf, balanceOf, amountOf, splitGhcGhp, dailyTotalOf, fmtMoney, fmtQty, formatLong, esc, CURRENCY } from './util.js';
+import { totalStockOf, soldOf, balanceOf, amountOf, splitGhcGhp, dailyTotalOf, fmtMoney, fmtQty, formatLong, esc, CURRENCY, isTotsRow, fmtRowQty } from './util.js';
 
 function download(filename, content, type) {
   const blob = new Blob([content], { type });
@@ -36,8 +36,10 @@ export function exportCSV(dates) {
       const sld = soldOf(r);
       const amt = amountOf(r);
       const { ghc, ghp } = splitGhcGhp(amt);
+      const t = isTotsRow(r);
+      const qv = (v) => (t ? fmtRowQty(v, true) : v);
       lines.push([
-        d, i + 1, r.name, r.opening, r.receipt ?? r.added, tot, bal, sld, r.price.toFixed(2), ghc, ghp, amt.toFixed(2)
+        d, i + 1, t ? `${r.name} [20t=1b, price per tot]` : r.name, qv(r.opening), qv(r.receipt ?? r.added), qv(tot), qv(bal), qv(sld), r.price.toFixed(2), ghc, ghp, amt.toFixed(2)
       ].map(q).join(','));
     });
     const dt = dailyTotalOf(sheet);
@@ -62,15 +64,16 @@ export function printSheets(dates) {
           const sld = soldOf(r);
           const amt = amountOf(r);
           const { ghc, ghp } = splitGhcGhp(amt);
+          const t = isTotsRow(r);
           return `<tr>
             <td>${i + 1}</td>
-            <td>${esc(r.name)}</td>
-            <td class="num">${fmtQty(r.opening)}</td>
-            <td class="num">${fmtQty(r.receipt ?? r.added)}</td>
-            <td class="num">${fmtQty(tot)}</td>
-            <td class="num">${fmtQty(bal)}</td>
-            <td class="num">${fmtQty(sld)}</td>
-            <td class="num">${fmtMoney(r.price)}</td>
+            <td>${esc(r.name)}${t ? ' (20t)' : ''}</td>
+            <td class="num">${fmtRowQty(r.opening, t)}</td>
+            <td class="num">${fmtRowQty(r.receipt ?? r.added, t)}</td>
+            <td class="num">${fmtRowQty(tot, t)}</td>
+            <td class="num">${fmtRowQty(bal, t)}</td>
+            <td class="num">${fmtRowQty(sld, t)}</td>
+            <td class="num">${fmtMoney(r.price)}${t ? '/t' : ''}</td>
             <td class="num" style="border-right:1px dashed #bbb">${ghc}</td>
             <td class="num" style="text-align:center">${ghp}</td>
           </tr>`;
