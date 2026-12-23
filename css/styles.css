@@ -805,7 +805,7 @@ main {
 }
 
 .stock-table th.calc-h {
-  color: hsl(158, 60%, 75%);
+  color: var(--text);
 }
 
 .stock-table tbody tr td {
@@ -932,7 +932,7 @@ td.calc {
   padding: 0 10px;
   text-align: right;
   font-weight: 600;
-  color: hsl(158, 60%, 75%);
+  color: var(--text);
 }
 
 td.calc.money {
