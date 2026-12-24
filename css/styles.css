@@ -2037,21 +2037,36 @@ td.amt-ghp {
   }
 }
 
-/* On narrow screens the right sticky columns (Amount + Actions) collide with
-   the left sticky columns (No. + Item). Un-stick them so they scroll normally,
-   and show a persistent thin scroll-hint track on the table wrapper. */
+/* On narrow screens the right sticky columns (Amount + Actions) would collide
+   with the left sticky columns (No. + Item) horizontally. Un-stick them from the
+   right edge while keeping their vertical sticky behavior on thead and tfoot. */
 @media (max-width: 1050px) {
-  .sticky-del,
-  .sticky-amt-ghp,
-  .sticky-amt-ghc,
+  tbody .sticky-del,
+  tbody .sticky-amt-ghp,
+  tbody .sticky-amt-ghc {
+    position: static;
+    right: auto;
+    box-shadow: none;
+  }
+
   thead th.sticky-del,
   thead th.sticky-amt-super,
   thead tr.sub-head th.sticky-amt-ghc,
-  thead tr.sub-head th.sticky-amt-ghp,
+  thead tr.sub-head th.sticky-amt-ghp {
+    position: sticky;
+    right: auto;
+    z-index: 4;
+    box-shadow: none;
+  }
+
   tfoot .sticky-del,
   tfoot .sticky-amt-ghp,
   tfoot .sticky-amt-ghc {
-    position: static;
+    position: sticky;
+    bottom: 0;
+    right: auto;
+    z-index: 5;
+    box-shadow: none;
   }
 
   /* Show a thin persistent scrollbar on the table so users know it scrolls */
@@ -2106,12 +2121,19 @@ td.amt-ghp {
     gap: 8px;
     justify-content: space-between;
     padding: calc(6px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+    overflow: hidden;
   }
 
   .brand {
     gap: 8px;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand-text {
+    min-width: 0;
+    overflow: hidden;
   }
 
   .brand-logo {
@@ -2129,8 +2151,9 @@ td.amt-ghp {
     flex: 0 0 auto;
     margin-left: 0;
     padding: 3px;
-    gap: 2px;
+    gap: 4px;
     align-items: center;
+    border-color: rgba(15, 23, 42, 0.10);
   }
 
   .nav-link {
@@ -2142,20 +2165,26 @@ td.amt-ghp {
 
   .topbar-right {
     flex: 0 0 auto;
-    gap: 6px;
+    gap: 8px;
+    margin-left: 4px;
     align-items: center;
   }
 
   .sync-pill {
+    flex: 0 0 auto;
     width: 34px;
     height: 34px;
     padding: 0;
+    gap: 0;
     justify-content: center;
+    border-color: rgba(15, 23, 42, 0.10);
   }
 
   .icon-btn {
+    flex: 0 0 auto;
     width: 34px;
     height: 34px;
+    border-color: rgba(15, 23, 42, 0.10);
   }
 
   main {
@@ -2455,7 +2484,6 @@ td.amt-ghp {
   font-size: 8pt;
   color: #555;
   margin-top: 4px;
-}
 }
 
 /* =====================================================================
