@@ -857,12 +857,30 @@ function bindSheet() {
     }
   });
   tbody.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || !e.target.matches('input.cell-input')) return;
+    if (!e.target.matches('input.cell-input')) return;
+    const isUp = e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey);
+    const isDown = e.key === 'ArrowDown' || (e.key === 'Enter' && !e.shiftKey);
+    if (!isUp && !isDown) return;
     e.preventDefault();
     if (e.target.matches('input.name')) e.target.blur();
     const tr = e.target.closest('tr');
-    const target = (e.shiftKey ? tr.previousElementSibling : tr.nextElementSibling)?.querySelector(`[data-field="${e.target.dataset.field}"]`);
-    target?.focus();
+    const nextTr = isUp ? tr.previousElementSibling : tr.nextElementSibling;
+    const target = nextTr?.querySelector(`[data-field="${e.target.dataset.field}"]`);
+    if (target) {
+      target.focus({ preventScroll: true });
+      const wrap = $('#table-wrap');
+      if (wrap) {
+        const theadH = $('#sheet-table thead')?.offsetHeight || 48;
+        const tfootH = $('#sheet-table tfoot')?.offsetHeight || 40;
+        const wRect = wrap.getBoundingClientRect();
+        const rRect = nextTr.getBoundingClientRect();
+        if (rRect.top < wRect.top + theadH) {
+          wrap.scrollTop -= (wRect.top + theadH - rRect.top) + 4;
+        } else if (rRect.bottom > wRect.bottom - tfootH) {
+          wrap.scrollTop += (rRect.bottom - (wRect.bottom - tfootH)) + 4;
+        }
+      }
+    }
   });
   tbody.addEventListener('click', (e) => {
     const delBtn = e.target.closest('[data-action="delete"]');
