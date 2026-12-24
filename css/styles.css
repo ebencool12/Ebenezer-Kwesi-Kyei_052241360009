@@ -36,7 +36,7 @@
   --font-display: "Outfit", "Inter", system-ui, sans-serif;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --topbar-h: 68px;
+  --topbar-h: 54px;
 }
 
 *,
@@ -346,7 +346,7 @@ a {
   align-items: center;
   gap: 16px;
   min-height: var(--topbar-h);
-  padding: 10px max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
+  padding: calc(6px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 6px max(18px, env(safe-area-inset-left));
   background: rgba(255, 255, 255, 0.62);
   backdrop-filter: blur(20px) saturate(170%);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
@@ -489,7 +489,7 @@ main {
   width: 100%;
   max-width: 1360px;
   margin: 0 auto;
-  padding: 8px max(16px, env(safe-area-inset-left)) 8px;
+  padding: 6px max(16px, env(safe-area-inset-left)) 6px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -556,16 +556,16 @@ main {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
 .day-arrow {
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -574,8 +574,8 @@ main {
 }
 
 .day-arrow svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
 .day-arrow:hover {
@@ -590,7 +590,7 @@ main {
 
 .store-title {
   margin: 0;
-  font: 800 clamp(1.45rem, 3.6vw, 2.3rem)/1.1 var(--font-display);
+  font: 800 clamp(1.15rem, 2.4vw, 1.55rem)/1.1 var(--font-display);
   letter-spacing: 0.01em;
   background: linear-gradient(90deg, #0f172a 0%, hsl(158, 76%, 32%) 55%, var(--gold) 100%);
   -webkit-background-clip: text;
@@ -603,8 +603,8 @@ main {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 8px;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .date-label {
@@ -612,10 +612,11 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
+  padding: 4px 12px;
   border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-2);
   cursor: pointer;
@@ -680,7 +681,7 @@ main {
 
 /* ---------------- Sheet card + toolbar ---------------- */
 .sheet-card {
-  padding: 16px;
+  padding: 8px 10px;
 }
 
 .toolbar {
@@ -688,9 +689,15 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--border);
+}
+
+.toolbar .btn {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.88rem;
 }
 
 .toolbar #view-all-stock {
@@ -761,7 +768,7 @@ main {
 }
 
 .stock-table th[rowspan="2"] {
-  height: 60px;
+  height: 48px;
 }
 
 .stock-table th.num,
@@ -859,14 +866,14 @@ td.c-no {
 
 .cell-input {
   width: 100%;
-  height: 48px;
+  height: 38px;
   padding: 0 10px;
   background: transparent;
   border: 0;
   border-radius: 0;
   outline: none;
   color: var(--text);
-  font: 500 0.96rem var(--font);
+  font: 500 0.92rem var(--font);
   font-variant-numeric: tabular-nums;
   transition: background 0.18s ease, box-shadow 0.18s ease, text-shadow 0.18s ease;
 }
@@ -902,9 +909,9 @@ td.c-no {
 .cell-readonly {
   display: flex;
   align-items: center;
-  height: 48px;
+  height: 38px;
   padding: 0 10px;
-  font: 600 0.96rem var(--font);
+  font: 600 0.92rem var(--font);
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -1055,7 +1062,7 @@ thead th.sticky-del {
   width: 80px;
   min-width: 80px;
   max-width: 80px;
-  height: 60px;
+  height: 48px;
   background-color: var(--surface-solid-2);
 }
 
@@ -1067,38 +1074,38 @@ thead th.sticky-amt-super {
   width: 150px;
   min-width: 150px;
   max-width: 150px;
-  height: 32px;
+  height: 24px;
   background-color: var(--surface-solid-2);
   text-align: center;
   border-bottom: 1px solid var(--border);
   box-shadow: -8px 0 14px -6px rgba(15, 23, 42, 0.12);
-  padding: 6px 8px;
+  padding: 3px 8px;
 }
 
 thead tr.sub-head th.sticky-amt-ghc {
   position: sticky;
-  top: 32px;
+  top: 24px;
   right: 145px;
   z-index: 9;
   width: 85px;
-  height: 28px;
+  height: 24px;
   background-color: var(--surface-solid-2);
   text-align: right;
   box-shadow: -8px 0 14px -6px rgba(15, 23, 42, 0.12);
-  padding: 4px 8px;
+  padding: 2px 8px;
   border-right: 1px dashed rgba(212, 160, 23, 0.25);
 }
 
 thead tr.sub-head th.sticky-amt-ghp {
   position: sticky;
-  top: 32px;
+  top: 24px;
   right: 80px;
   z-index: 9;
   width: 65px;
-  height: 28px;
+  height: 24px;
   background-color: var(--surface-solid-2);
   text-align: center;
-  padding: 4px 6px;
+  padding: 2px 6px;
 }
 
 /* Footer layout */
@@ -1109,7 +1116,7 @@ thead tr.sub-head th.sticky-amt-ghp {
   background-color: var(--surface-solid-2);
   border-bottom: 0;
   border-top: 1px solid var(--border-strong);
-  padding: 12px 10px;
+  padding: 8px 10px;
 }
 
 tfoot .sticky-no,
@@ -1177,18 +1184,21 @@ td.amt-ghp {
 
 .sheet-msg {
   flex: 0 0 auto;
-  margin: 6px 12px;
-  min-height: 1.2em;
+  margin: 4px 10px 0;
   color: var(--red);
   font-weight: 600;
   font-size: 0.92rem;
+}
+
+.sheet-msg:empty {
+  display: none;
 }
 
 /* ---------------- Total bar ---------------- */
 .total-bar {
   flex: 0 0 auto;
   position: static;
-  margin-top: 8px;
+  margin-top: 6px;
   margin-bottom: 0;
   z-index: 10;
   display: flex;
@@ -1196,7 +1206,7 @@ td.amt-ghp {
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 10px 20px;
+  padding: 7px 16px;
   border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.85);
@@ -2089,34 +2099,58 @@ td.amt-ghp {
 
 @media (max-width: 640px) {
   :root {
-    --topbar-h: 56px;
+    --topbar-h: 48px;
   }
 
   .topbar {
-    gap: 6px;
-    padding: 8px 10px;
+    gap: 8px;
+    justify-content: space-between;
+    padding: calc(6px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+  }
+
+  .brand {
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .brand-logo {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
   }
 
   .brand-name {
-    font-size: 0.85rem;
-    max-width: 26vw;
+    font-size: 0.9rem;
+    max-width: none;
   }
 
   .nav {
-    gap: 4px;
+    flex: 0 0 auto;
+    margin-left: 0;
+    padding: 3px;
+    gap: 2px;
+    align-items: center;
   }
 
   .nav-link {
-    padding: 8px 9px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .topbar-right {
+    flex: 0 0 auto;
+    gap: 6px;
+    align-items: center;
   }
 
   .sync-pill {
-    padding: 8px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
   }
 
   .icon-btn {
@@ -2125,26 +2159,57 @@ td.amt-ghp {
   }
 
   main {
-    padding: 8px 8px;
+    padding: 4px 8px;
   }
 
   .sheet-head {
-    gap: 6px;
-    padding: 4px 0;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    margin-bottom: 6px;
   }
 
   .store-title {
-    font-size: clamp(1.05rem, 4.5vw, 1.4rem);
+    font-size: clamp(1rem, 4.2vw, 1.3rem);
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .date-row {
+    gap: 6px;
+    margin-top: 4px;
+    justify-content: center;
+  }
+
+  .date-label {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  #sheet-date {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    padding: 2px 8px;
   }
 
   .day-arrow {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     border-radius: 12px;
   }
 
   .sheet-card {
-    padding: 8px;
+    padding: 6px;
     border-radius: var(--radius);
   }
 
@@ -2180,7 +2245,7 @@ td.amt-ghp {
 
   .cell-input,
   .cell-readonly {
-    height: 42px;
+    height: 36px;
     padding: 0 7px;
     font-size: 0.88rem;
   }
@@ -2190,7 +2255,7 @@ td.amt-ghp {
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 4px 6px;
     /* hide scrollbar on toolbar itself */
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -2202,8 +2267,9 @@ td.amt-ghp {
 
   .toolbar .btn {
     flex: 0 0 auto;
+    min-height: 34px;
     padding: 0 10px;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
   }
 
   .toolbar #view-all-stock {
@@ -2215,7 +2281,7 @@ td.amt-ghp {
   }
 
   .total-bar {
-    padding: 12px 14px;
+    padding: 6px 12px;
   }
 
   .tb-stats {
