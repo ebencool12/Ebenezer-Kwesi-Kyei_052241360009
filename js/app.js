@@ -844,8 +844,9 @@ function bindSheet() {
   tbody.addEventListener('change', (e) => {
     if (e.target.matches('input.name')) onNameChange(e.target);
   });
+  let kbNav = false;
   tbody.addEventListener('focusin', (e) => {
-    if (e.target.matches('input.num')) setTimeout(() => e.target.select(), 0);
+    if (e.target.matches('input.num') && !kbNav) setTimeout(() => e.target.select(), 0);
   });
   tbody.addEventListener('focusout', (e) => {
     if (pendingRerender && !tbody.contains(e.relatedTarget)) renderSheet();
@@ -867,7 +868,10 @@ function bindSheet() {
     const nextTr = isUp ? tr.previousElementSibling : tr.nextElementSibling;
     const target = nextTr?.querySelector(`[data-field="${e.target.dataset.field}"]`);
     if (target) {
+      kbNav = true;
       target.focus({ preventScroll: true });
+      target.select();
+      kbNav = false;
       const wrap = $('#table-wrap');
       if (wrap) {
         const theadH = $('#sheet-table thead')?.offsetHeight || 48;

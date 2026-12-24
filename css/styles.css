@@ -823,17 +823,38 @@ main {
   color: var(--text);
 }
 
-.stock-table tbody tr td {
-  transition: background-color 0.18s ease, text-shadow 0.18s ease;
-}
-
 .stock-table tbody tr:hover td {
-  background-color: #f8fafc;
-  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+  background-color: #f1f5f9;
 }
 
-.stock-table tbody tr:hover .cell-input {
-  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+.stock-table tbody tr:hover .cell-input,
+.stock-table tbody tr:hover .cell-readonly {
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.16);
+}
+
+.stock-table tbody tr:hover .sticky-no {
+  box-shadow: inset 3px 0 0 rgba(15, 23, 42, 0.3);
+}
+
+.stock-table tbody tr:hover .c-no {
+  color: var(--text);
+}
+
+/* Active working row (keyboard focus / arrow navigation / editing) */
+.stock-table tbody tr:focus-within td {
+  background-color: #e6f4ee;
+}
+
+.stock-table tbody tr:focus-within .sticky-no {
+  box-shadow: inset 4px 0 0 var(--emerald);
+}
+
+.stock-table tbody tr:focus-within .c-no {
+  color: var(--emerald);
+}
+
+.stock-table tbody tr:focus-within .cell-readonly {
+  color: var(--emerald-2);
 }
 
 /* Left sticky stack */
@@ -1175,13 +1196,21 @@ td.amt-ghp {
   font-size: 1.05rem;
 }
 
-/* Sticky column hover highlight */
+/* Sticky column hover & active working row highlight */
 .stock-table tbody tr:hover .sticky-no,
 .stock-table tbody tr:hover .sticky-item,
 .stock-table tbody tr:hover .sticky-amt-ghc,
 .stock-table tbody tr:hover .sticky-amt-ghp,
 .stock-table tbody tr:hover .sticky-del {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important;
+}
+
+.stock-table tbody tr:focus-within .sticky-no,
+.stock-table tbody tr:focus-within .sticky-item,
+.stock-table tbody tr:focus-within .sticky-amt-ghc,
+.stock-table tbody tr:focus-within .sticky-amt-ghp,
+.stock-table tbody tr:focus-within .sticky-del {
+  background-color: #e6f4ee !important;
 }
 
 .empty-row td {
