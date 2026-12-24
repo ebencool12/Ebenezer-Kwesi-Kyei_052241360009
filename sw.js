@@ -2,7 +2,7 @@
 // Online: fetches fresh app files and updates the cache.
 // Offline: serves cached app shell while IndexedDB + sync queue handle data.
 
-const CACHE_NAME = 'stock-keeper-v8.2';
+const CACHE_NAME = 'stock-keeper-v8.3';
 const PRECACHE_URLS = [
   './',
   './index.html',
